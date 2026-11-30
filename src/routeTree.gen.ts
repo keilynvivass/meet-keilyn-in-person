@@ -10,33 +10,102 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ContactoRouteImport } from './routes/contacto'
+import { Route as DiarioDeViajesRouteImport } from './routes/diario-de-viajes'
+import { Route as EstudioCreativoRouteImport } from './routes/estudio-creativo'
+import { Route as FotografiaRouteImport } from './routes/fotografia'
+import { Route as SobreMiRouteImport } from './routes/sobre-mi'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContactoRoute = ContactoRouteImport.update({
+  id: '/contacto',
+  path: '/contacto',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiarioDeViajesRoute = DiarioDeViajesRouteImport.update({
+  id: '/diario-de-viajes',
+  path: '/diario-de-viajes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EstudioCreativoRoute = EstudioCreativoRouteImport.update({
+  id: '/estudio-creativo',
+  path: '/estudio-creativo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FotografiaRoute = FotografiaRouteImport.update({
+  id: '/fotografia',
+  path: '/fotografia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SobreMiRoute = SobreMiRouteImport.update({
+  id: '/sobre-mi',
+  path: '/sobre-mi',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/contacto': typeof ContactoRoute
+  '/diario-de-viajes': typeof DiarioDeViajesRoute
+  '/estudio-creativo': typeof EstudioCreativoRoute
+  '/fotografia': typeof FotografiaRoute
+  '/sobre-mi': typeof SobreMiRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/contacto': typeof ContactoRoute
+  '/diario-de-viajes': typeof DiarioDeViajesRoute
+  '/estudio-creativo': typeof EstudioCreativoRoute
+  '/fotografia': typeof FotografiaRoute
+  '/sobre-mi': typeof SobreMiRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/contacto': typeof ContactoRoute
+  '/diario-de-viajes': typeof DiarioDeViajesRoute
+  '/estudio-creativo': typeof EstudioCreativoRoute
+  '/fotografia': typeof FotografiaRoute
+  '/sobre-mi': typeof SobreMiRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/contacto'
+    | '/diario-de-viajes'
+    | '/estudio-creativo'
+    | '/fotografia'
+    | '/sobre-mi'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/contacto'
+    | '/diario-de-viajes'
+    | '/estudio-creativo'
+    | '/fotografia'
+    | '/sobre-mi'
+  id:
+    | '__root__'
+    | '/'
+    | '/contacto'
+    | '/diario-de-viajes'
+    | '/estudio-creativo'
+    | '/fotografia'
+    | '/sobre-mi'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ContactoRoute: typeof ContactoRoute
+  DiarioDeViajesRoute: typeof DiarioDeViajesRoute
+  EstudioCreativoRoute: typeof EstudioCreativoRoute
+  FotografiaRoute: typeof FotografiaRoute
+  SobreMiRoute: typeof SobreMiRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +117,51 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/contacto': {
+      id: '/contacto'
+      path: '/contacto'
+      fullPath: '/contacto'
+      preLoaderRoute: typeof ContactoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/diario-de-viajes': {
+      id: '/diario-de-viajes'
+      path: '/diario-de-viajes'
+      fullPath: '/diario-de-viajes'
+      preLoaderRoute: typeof DiarioDeViajesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/estudio-creativo': {
+      id: '/estudio-creativo'
+      path: '/estudio-creativo'
+      fullPath: '/estudio-creativo'
+      preLoaderRoute: typeof EstudioCreativoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fotografia': {
+      id: '/fotografia'
+      path: '/fotografia'
+      fullPath: '/fotografia'
+      preLoaderRoute: typeof FotografiaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sobre-mi': {
+      id: '/sobre-mi'
+      path: '/sobre-mi'
+      fullPath: '/sobre-mi'
+      preLoaderRoute: typeof SobreMiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ContactoRoute: ContactoRoute,
+  DiarioDeViajesRoute: DiarioDeViajesRoute,
+  EstudioCreativoRoute: EstudioCreativoRoute,
+  FotografiaRoute: FotografiaRoute,
+  SobreMiRoute: SobreMiRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,0 +1,41 @@
+import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
+import { site } from "@/content/site";
+
+export function PageShell({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="sticky top-0 z-20 border-b border-border/50 bg-background/70 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3">
+          <Link to="/" className="font-hand text-2xl text-blush">{site.title}</Link>
+          <nav className="flex flex-wrap gap-1.5">
+            {site.nav.map((n) => (
+              <Link key={n.to} to={n.to} className="glass-pill px-3 py-1.5 text-xs" activeProps={{ className: "glass-pill-active" }}>
+                {n.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+      </header>
+      <main className="mx-auto max-w-6xl px-5 pb-24 pt-14 animate-rise">
+        <h1 className="font-hand text-6xl text-ivory md:text-7xl">{title}</h1>
+        <p className="mt-3 max-w-xl font-serif text-xl italic text-muted-foreground">{intro}</p>
+        <div className="mt-12">{children}</div>
+      </main>
+    </div>
+  );
+}
+
+export function pageHead(title: string, description: string) {
+  const t = `${title} · ${site.title}`;
+  return {
+    meta: [
+      { title: t },
+      { name: "description", content: description },
+      { property: "og:title", content: t },
+      { property: "og:description", content: description },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  };
+}
