@@ -1,0 +1,244 @@
+import { useEffect, useRef } from "react";
+import kohakuAsset from "@/assets/koi_kohaku.webp.asset.json";
+import pearlAsset from "@/assets/koi_pearl.webp.asset.json";
+import goldenAsset from "@/assets/koi_golden.webp.asset.json";
+import inkAsset from "@/assets/koi_ink.webp.asset.json";
+
+const SOURCES = [kohakuAsset.url, pearlAsset.url, goldenAsset.url, inkAsset.url] as const;
+
+const SEEDS = [
+  { source: 0, x: 0.35, y: 0.77, depth: 1, size: 1.08, speed: 16, angle: 1.1 },
+  { source: 2, x: 0.63, y: 0.69, depth: 0.86, size: 0.9, speed: 13, angle: -0.8 },
+  { source: 1, x: 0.48, y: 0.87, depth: 0.68, size: 0.84, speed: 11, angle: 2.2 },
+  { source: 3, x: 0.62, y: 0.88, depth: 0.52, size: 0.96, speed: 9, angle: -2.1 },
+  { source: 0, x: 0.4, y: 0.62, depth: 0.55, size: 0.66, speed: 8, angle: 2.75 },
+  { source: 2, x: 0.58, y: 0.58, depth: 0.44, size: 0.58, speed: 7, angle: 0.25 },
+] as const;
+
+type Koi = Omit<(typeof SEEDS)[number], "x" | "y" | "angle"> & {
+  image: HTMLImageElement;
+  x: number;
+  y: number;
+  angle: number;
+  targetAngle: number;
+  phase: number;
+  turnIn: number;
+};
+
+function wrapAngle(angle: number) {
+  return Math.atan2(Math.sin(angle), Math.cos(angle));
+}
+
+function koiLength(fish: Koi, width: number) {
+  const base = Math.min(190, Math.max(92, width * 0.145));
+  return base * fish.size * (0.72 + fish.depth * 0.38);
+}
+
+export function KoiPond() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const context = canvas?.getContext("2d");
+    if (!canvas || !context) return;
+
+    let disposed = false;
+    let animationFrame = 0;
+    let width = 1;
+    let height = 1;
+    let pixelRatio = 1;
+    let previousTime = performance.now();
+    let fish: Koi[] = [];
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const drawFish = (koi: Koi, time: number) => {
+      const length = koiLength(koi, width);
+      const imageRatio = koi.image.naturalWidth / koi.image.naturalHeight;
+      const fishWidth = length * imageRatio;
+
+      context.save();
+      context.translate(koi.x, koi.y);
+      context.rotate(koi.angle);
+
+      // A soft, displaced silhouette anchors the fish below the water surface.
+      context.save();
+      context.translate(length * 0.035, length * 0.05);
+      context.scale(1.04, 1.04);
+      context.globalAlpha = 0.08 + koi.depth * 0.09;
+      context.filter = `blur(${3 + (1 - koi.depth) * 3}px) brightness(0)`;
+      context.drawImage(koi.image, -fishWidth / 2, -length / 2, fishWidth, length);
+      context.restore();
+
+      context.globalAlpha = 0.34 + koi.depth * 0.5;
+      context.filter = `blur(${(1 - koi.depth) * 0.65}px) saturate(${0.68 + koi.depth * 0.22}) brightness(${0.58 + koi.depth * 0.36})`;
+
+      // Horizontal slices let the body and long fins bend instead of moving as a stiff image.
+      const slices = Math.round(Math.min(54, Math.max(32, length / 3)));
+      const swim = time * (2.05 + koi.speed * 0.035) + koi.phase;
+      for (let index = 0; index < slices; index += 1) {
+        const progress = index / (slices - 1);
+        const sourceY = Math.floor((index * koi.image.naturalHeight) / slices);
+        const sourceHeight = Math.min(
+          koi.image.naturalHeight - sourceY,
+          Math.ceil(koi.image.naturalHeight / slices) + 1,
+        );
+        const tailWeight = Math.pow(progress, 1.7);
+        const bend = Math.sin(swim - progress * 4.8) * length * (0.005 + 0.032 * tailWeight);
+        const finPulse = 1 + Math.sin(swim * 0.72 + progress * 2.4) *
+          (0.012 + 0.025 * Math.pow(Math.sin(Math.PI * progress), 2));
+        const destinationY = -length / 2 + (index / slices) * length;
+
+        context.drawImage(
+          koi.image,
+          0,
+          sourceY,
+          koi.image.naturalWidth,
+          sourceHeight,
+          (-fishWidth * finPulse) / 2 + bend,
+          destinationY,
+          fishWidth * finPulse,
+          length / slices + 0.8,
+        );
+      }
+      context.restore();
+    };
+
+    const draw = (time: number) => {
+      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      context.clearRect(0, 0, width, height);
+      for (const koi of fish) drawFish(koi, time);
+    };
+
+    const resize = () => {
+      const bounds = canvas.getBoundingClientRect();
+      const oldWidth = width;
+      const oldHeight = height;
+      width = Math.max(1, bounds.width);
+      height = Math.max(1, bounds.height);
+      pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.round(width * pixelRatio);
+      canvas.height = Math.round(height * pixelRatio);
+
+      if (fish.length > 0 && oldWidth > 1 && oldHeight > 1) {
+        for (const koi of fish) {
+          koi.x = (koi.x / oldWidth) * width;
+          koi.y = (koi.y / oldHeight) * height;
+        }
+      }
+      if (reducedMotion) draw(0);
+    };
+
+    const update = (delta: number, time: number) => {
+      const centerX = width * 0.5;
+      const centerY = height * (width < 640 ? 0.69 : 0.73);
+      const radiusX = width * (width < 640 ? 0.32 : 0.25);
+      const radiusY = height * (width < 640 ? 0.18 : 0.25);
+
+      for (const koi of fish) {
+        koi.turnIn -= delta;
+        if (koi.turnIn <= 0) {
+          koi.targetAngle += (Math.random() - 0.5) * 1.8;
+          koi.turnIn = 2.8 + Math.random() * 5.5;
+        }
+
+        const pondDistance = Math.pow((koi.x - centerX) / radiusX, 2) + Math.pow((koi.y - centerY) / radiusY, 2);
+        if (pondDistance > 0.82) {
+          koi.targetAngle = Math.atan2(centerX - koi.x, -(centerY - koi.y));
+          koi.turnIn = 1.2;
+        }
+
+        // The existing ripple locations gently influence nearby swimming directions.
+        for (const [rippleX, rippleY] of [[0.3, 0.7], [0.68, 0.58]] as const) {
+          const dx = koi.x - rippleX * width;
+          const dy = koi.y - rippleY * height;
+          const distance = Math.hypot(dx, dy);
+          if (distance < 70 + koiLength(koi, width) * 0.25 && distance > 1) {
+            koi.targetAngle = Math.atan2(dx, -dy);
+            koi.turnIn = Math.max(koi.turnIn, 0.8);
+          }
+        }
+      }
+
+      // Mild separation keeps paths independent without rigid school behavior.
+      for (let first = 0; first < fish.length; first += 1) {
+        for (let second = first + 1; second < fish.length; second += 1) {
+          const a = fish[first];
+          const b = fish[second];
+          if (!a || !b) continue;
+          const dx = a.x - b.x;
+          const dy = a.y - b.y;
+          const distance = Math.hypot(dx, dy);
+          const comfort = (koiLength(a, width) + koiLength(b, width)) * 0.2;
+          if (distance < comfort && distance > 1) {
+            a.targetAngle = Math.atan2(dx, -dy);
+            b.targetAngle = Math.atan2(-dx, dy);
+          }
+        }
+      }
+
+      for (const koi of fish) {
+        const turn = wrapAngle(koi.targetAngle - koi.angle);
+        koi.angle += turn * Math.min(1, delta * 0.72);
+        koi.angle += Math.sin(time * 0.37 + koi.phase) * delta * 0.035;
+        const speed = koi.speed * (0.88 + 0.12 * Math.sin(time * 0.6 + koi.phase));
+        koi.x += Math.sin(koi.angle) * speed * delta;
+        koi.y -= Math.cos(koi.angle) * speed * delta;
+      }
+    };
+
+    const tick = (now: number) => {
+      const delta = Math.min((now - previousTime) / 1000, 0.05);
+      previousTime = now;
+      update(delta, now / 1000);
+      draw(now / 1000);
+      animationFrame = requestAnimationFrame(tick);
+    };
+
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas);
+    resize();
+
+    Promise.all(
+      SOURCES.map(
+        (source) =>
+          new Promise<HTMLImageElement | null>((resolve) => {
+            const image = new Image();
+            image.decoding = "async";
+            image.onload = () => resolve(image);
+            image.onerror = () => resolve(null);
+            image.src = source;
+          }),
+      ),
+    ).then((images) => {
+      if (disposed) return;
+      const loaded = images.filter((image): image is HTMLImageElement => image !== null);
+      if (loaded.length === 0) return;
+
+      fish = SEEDS.map((seed, index) => ({
+        ...seed,
+        image: loaded[seed.source % loaded.length]!,
+        x: seed.x * width,
+        y: (width < 640 ? 0.69 + (seed.y - 0.73) * 0.65 : seed.y) * height,
+        angle: seed.angle,
+        targetAngle: seed.angle,
+        phase: index * 1.73 + 0.4,
+        turnIn: 3.2 + index * 0.91,
+      })).sort((a, b) => a.depth - b.depth);
+
+      if (reducedMotion) {
+        draw(0);
+      } else {
+        previousTime = performance.now();
+        animationFrame = requestAnimationFrame(tick);
+      }
+    });
+
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(animationFrame);
+      observer.disconnect();
+    };
+  }, []);
+
+  return <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden="true" />;
+}

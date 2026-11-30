@@ -11,7 +11,7 @@ function Page() {
       <a href={`mailto:${c.email}`} className="font-hand text-4xl text-blush underline-offset-8 hover:underline md:text-6xl">{c.email}</a>
       <div className="mt-10 flex flex-wrap gap-3">
         {c.links.map((l) => (
-          <a key={l.label} href={l.url} target="_blank" rel="noreferrer" className="glass-pill px-5 py-3 text-sm">{l.label}</a>
+          <a key={l.label} href={l.url} target="_blank" rel="noreferrer" className="glass-pill px-5 py-3 text-sm" aria-label={`${l.label} (abre en una pestaña nueva)`}>{l.label}</a>
         ))}
       </div>
     </PageShell>

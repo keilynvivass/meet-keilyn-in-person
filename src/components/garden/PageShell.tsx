@@ -26,6 +26,16 @@ export function PageShell({ title, intro, children }: { title: string; intro: st
   );
 }
 
+export function ComingSoon() {
+  return (
+    <div className="flex min-h-[38vh] flex-col items-center justify-center rounded-[2rem] border border-border/50 bg-card/35 px-6 text-center backdrop-blur-sm">
+      <span className="mb-5 h-px w-16 bg-gold/60" aria-hidden="true" />
+      <p className="font-hand text-6xl text-blush md:text-7xl">muy pronto</p>
+      <span className="mt-5 h-px w-16 bg-gold/60" aria-hidden="true" />
+    </div>
+  );
+}
+
 export function pageHead(title: string, description: string) {
   const t = `${title} · ${site.title}`;
   return {

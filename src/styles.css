@@ -145,11 +145,19 @@ body { font-family: var(--font-sans); }
 @keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }
 .float-btn { animation: float 7s ease-in-out infinite; }
 
-@keyframes swim { from { transform: translateX(-20vw) translateY(0) } 50% { transform: translateX(50vw) translateY(-4vh) } to { transform: translateX(120vw) translateY(2vh) } }
-.koi { left: 0; transform: translateX(-20vw); animation: swim linear infinite; filter: drop-shadow(0 0 8px oklch(0 0 0 / 0.4)); }
-.koi-1 { top: 72%; animation-duration: 38s; }
-.koi-2 { top: 82%; animation-duration: 52s; animation-delay: -20s; }
-.koi-3 { top: 64%; animation-duration: 45s; animation-delay: -32s; }
+@keyframes water-drift {
+  from { background-position: 0% 0%, 100% 20%; transform: scale(1); }
+  to { background-position: 8% 5%, 92% 12%; transform: scale(1.025); }
+}
+.pond-caustics {
+  background-image:
+    radial-gradient(ellipse at 20% 70%, color-mix(in oklab, var(--ivory) 12%, transparent) 0%, transparent 42%),
+    radial-gradient(ellipse at 75% 58%, color-mix(in oklab, var(--gold) 10%, transparent) 0%, transparent 38%);
+  background-size: 130% 90%, 110% 120%;
+  mix-blend-mode: soft-light;
+  opacity: .48;
+  animation: water-drift 18s ease-in-out infinite alternate;
+}
 
 @keyframes sway { 0%,100% { transform: rotate(-3deg) } 50% { transform: rotate(3deg) } }
 .lantern { transform-origin: top center; animation: sway 6s ease-in-out infinite; filter: drop-shadow(0 0 24px var(--gold)); }
@@ -166,6 +174,5 @@ body { font-family: var(--font-sans); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .koi { display: none; }
 }
 .float-btn:hover, .float-btn:focus-visible { animation-play-state: paused; }

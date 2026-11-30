@@ -5,17 +5,10 @@
  * - Images: put a link ("https://...") or import a file from src/assets (see the imports below).
  */
 import gardenImg from "@/assets/koi_garden_night.jpg.asset.json";
-import waterImg from "@/assets/water_light.jpg.asset.json";
 import lotusImgRaw from "@/assets/lotus_night.jpg";
-import villageImgRaw from "@/assets/travel_village.jpg";
-import studioImgRaw from "@/assets/studio_flatlay.jpg";
-import seaImgRaw from "@/assets/travel_sea.jpg";
 
 const src = (x: unknown): string => (typeof x === "string" ? x : (x as { url: string }).url);
 const lotusImg = src(lotusImgRaw);
-const villageImg = src(villageImgRaw);
-const studioImg = src(studioImgRaw);
-const seaImg = src(seaImgRaw);
 
 export const site = {
   title: "A World of My Own",
@@ -34,33 +27,19 @@ export const site = {
   photography: {
     title: "Fotografía",
     intro: "Pequeños instantes de luz, agua y calma que quiero recordar.",
-    photos: [
-      { image: gardenImg.url, title: "Jardín de koi", description: "Un estanque al anochecer, lleno de faroles." },
-      { image: lotusImg, title: "Loto bajo el farol", description: "La flor que se abre aunque sea de noche." },
-      { image: waterImg.url, title: "Luz sobre el agua", description: "Reflejos dorados que nunca se repiten." },
-      { image: seaImg, title: "Hora dorada", description: "El mar quieto antes de la puesta de sol." },
-      { image: villageImg, title: "Pueblo entre la niebla", description: "Montañas, faroles y caminos de piedra." },
-      { image: studioImg, title: "Mesa de trabajo", description: "Cámara, cuaderno y flores secas." },
-    ],
+    photos: [] as Array<{ image: string; title: string; description: string }>,
   },
 
   studio: {
     title: "Estudio creativo",
     intro: "Proyectos visuales, ideas digitales y todo lo que nace en mi cuaderno.",
-    projects: [
-      { image: studioImg, title: "Cuaderno de koi", category: "Ilustración", description: "Una serie de bocetos de peces dibujados a mano.", link: "" },
-      { image: lotusImg, title: "Noches de loto", category: "Dirección de arte", description: "Una propuesta visual inspirada en jardines nocturnos.", link: "" },
-      { image: waterImg.url, title: "Historias de agua", category: "Narrativa digital", description: "Contar emociones a través de reflejos y luz.", link: "" },
-    ],
+    projects: [] as Array<{ image: string; title: string; category: string; description: string; link: string }>,
   },
 
   travel: {
     title: "Diario de viajes",
     intro: "Lugares que me cambiaron un poquito.",
-    entries: [
-      { image: villageImg, destination: "Pueblo de montaña", date: "Primavera", story: "Caminé entre la niebla mientras se encendían los faroles. Todo olía a lluvia y a té." },
-      { image: seaImg, destination: "Costa al atardecer", date: "Verano", story: "Un barco pequeño, el mar en calma y el sol bajando despacio. Un día perfecto." },
-    ],
+    entries: [] as Array<{ image: string; destination: string; date: string; story: string }>,
   },
 
   about: {
@@ -77,10 +56,11 @@ export const site = {
   contact: {
     title: "Contacto",
     intro: "¿Quieres colaborar o simplemente saludar? Escríbeme.",
-    email: "hola@keilyn.com",
+    email: "contact.itskeilyn@gmail.com",
     links: [
-      { label: "Instagram", url: "https://instagram.com/" },
-      { label: "Pinterest", url: "https://pinterest.com/" },
+      { label: "Instagram", url: "https://www.instagram.com/keilynvivass?gwpx=MXFid2VuN2lmZGF4Zw==" },
+      { label: "Pinterest", url: "https://pin.it/Z55XEDSlP" },
+      { label: "TikTok", url: "https://www.tiktok.com/@keilynvivass?_r=1&_t=ZS-9BpLdwwYy6I" },
     ],
   },
 };

@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { site } from "@/content/site";
-import { KoiFish, Lantern } from "@/components/garden/Koi";
+import { Lantern } from "@/components/garden/Koi";
+import { KoiPond } from "@/components/garden/KoiPond";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -28,13 +29,12 @@ function Index() {
   return (
     <main className="relative min-h-screen overflow-hidden bg-background">
       <img src={site.heroImage} alt="Jardín nocturno con estanque de koi" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover opacity-55" />
+      <KoiPond />
       <div className="absolute inset-0 garden-veil" />
+      <div className="absolute inset-0 pond-caustics" />
       <div className="absolute inset-0 mist" />
 
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-        <KoiFish className="koi koi-1 absolute w-28" />
-        <KoiFish className="koi koi-2 absolute w-20" color="var(--ivory)" />
-        <KoiFish className="koi koi-3 absolute w-24" color="var(--gold)" />
         <Lantern className="lantern absolute left-[4%] top-0 w-10 md:w-14" />
         <Lantern className="lantern lantern-b absolute right-[6%] top-0 w-8 md:w-11" />
         {Array.from({ length: 7 }).map((_, i) => (
