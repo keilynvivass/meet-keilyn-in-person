@@ -37,7 +37,7 @@ export const site = {
     photos: [
       { image: gardenImg.url, title: "Jardín de koi", description: "Un estanque al anochecer, lleno de faroles." },
       { image: lotusImg, title: "Loto bajo el farol", description: "La flor que se abre aunque sea de noche." },
-      { image: waterImg, title: "Luz sobre el agua", description: "Reflejos dorados que nunca se repiten." },
+      { image: waterImg.url, title: "Luz sobre el agua", description: "Reflejos dorados que nunca se repiten." },
       { image: seaImg, title: "Hora dorada", description: "El mar quieto antes de la puesta de sol." },
       { image: villageImg, title: "Pueblo entre la niebla", description: "Montañas, faroles y caminos de piedra." },
       { image: studioImg, title: "Mesa de trabajo", description: "Cámara, cuaderno y flores secas." },
@@ -50,7 +50,7 @@ export const site = {
     projects: [
       { image: studioImg, title: "Cuaderno de koi", category: "Ilustración", description: "Una serie de bocetos de peces dibujados a mano.", link: "" },
       { image: lotusImg, title: "Noches de loto", category: "Dirección de arte", description: "Una propuesta visual inspirada en jardines nocturnos.", link: "" },
-      { image: waterImg, title: "Historias de agua", category: "Narrativa digital", description: "Contar emociones a través de reflejos y luz.", link: "" },
+      { image: waterImg.url, title: "Historias de agua", category: "Narrativa digital", description: "Contar emociones a través de reflejos y luz.", link: "" },
     ],
   },
 
