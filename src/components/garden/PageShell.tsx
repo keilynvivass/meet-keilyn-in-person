@@ -2,10 +2,12 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { site } from "@/content/site";
 
-export function PageShell({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
+/** `dim` controls how much the shared garden background is darkened behind this page's text. */
+export function PageShell({ title, intro, children, dim = 0.72 }: { title: string; intro: string; children: ReactNode; dim?: number }) {
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="sticky top-0 z-20 border-b border-border/50 bg-background/70 backdrop-blur-md">
+    <div className="relative min-h-screen text-foreground">
+      <div className="pointer-events-none fixed inset-0 bg-background" style={{ opacity: dim }} aria-hidden="true" />
+      <header className="sticky top-0 isolate z-20 border-b border-border/50 bg-background/70 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3">
           <Link to="/" className="font-hand text-2xl text-blush">{site.title}</Link>
           <nav className="flex flex-wrap gap-1.5">
@@ -17,7 +19,7 @@ export function PageShell({ title, intro, children }: { title: string; intro: st
           </nav>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-5 pb-24 pt-14 animate-rise">
+      <main className="relative mx-auto max-w-6xl px-5 pb-24 pt-14 animate-page">
         <h1 className="font-hand text-6xl text-ivory md:text-7xl">{title}</h1>
         <p className="mt-3 max-w-xl font-serif text-xl italic text-muted-foreground">{intro}</p>
         <div className="mt-12">{children}</div>

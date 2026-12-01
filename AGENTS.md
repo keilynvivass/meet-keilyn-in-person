@@ -33,3 +33,4 @@ use the editor.
 - All editable site content lives in src/content/site.ts; components read from it. Why: owner is a beginner and edits in one place.
 - Site copy is Spanish except the English greeting. Why: owner's request.
 - No backend/CMS. Why: owner wants a simple static portfolio.
+- Garden background (pond, koi canvas, lanterns, petals) is mounted once in __root via GardenBackground; pages render on top and PageShell's `dim` controls its darkness. Why: it must not restart on navigation.

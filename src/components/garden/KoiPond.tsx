@@ -25,6 +25,9 @@ type Koi = Omit<(typeof SEEDS)[number], "x" | "y" | "angle"> & {
   turnIn: number;
 };
 
+type Ripple = { x: number; y: number; age: number; life: number; size: number };
+type Drop = { x: number; y: number; vx: number; vy: number; age: number; life: number };
+
 function wrapAngle(angle: number) {
   return Math.atan2(Math.sin(angle), Math.cos(angle));
 }
@@ -49,6 +52,9 @@ export function KoiPond() {
     let pixelRatio = 1;
     let previousTime = performance.now();
     let fish: Koi[] = [];
+    let ripples: Ripple[] = [];
+    let drops: Drop[] = [];
+    const surfaceTimers = new Map<Koi, number>();
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const drawFish = (koi: Koi, time: number) => {
@@ -103,10 +109,73 @@ export function KoiPond() {
       context.restore();
     };
 
+    const addRipple = (x: number, y: number, size: number) => {
+      if (ripples.length < 14) ripples.push({ x, y, age: 0, life: 2.4 + Math.random() * 0.8, size });
+    };
+
+    const addSplash = (x: number, y: number) => {
+      const count = 3 + Math.floor(Math.random() * 4);
+      for (let index = 0; index < count; index += 1) {
+        const spread = (Math.random() - 0.5) * 1.6;
+        drops.push({ x, y, vx: Math.sin(spread) * (14 + Math.random() * 16), vy: -(32 + Math.random() * 26), age: 0, life: 0.7 + Math.random() * 0.35 });
+      }
+    };
+
+    const updateSurface = (delta: number) => {
+      for (const koi of fish) {
+        if (koi.depth < 0.8) continue;
+        const next = (surfaceTimers.get(koi) ?? 4 + Math.random() * 5) - delta;
+        if (next <= 0) {
+          const head = koiLength(koi, width) * 0.38;
+          const x = koi.x + Math.sin(koi.angle) * head;
+          const y = koi.y - Math.cos(koi.angle) * head;
+          addRipple(x, y, koiLength(koi, width) * 0.32);
+          if (Math.random() < 0.55) addSplash(x, y);
+          surfaceTimers.set(koi, 6 + Math.random() * 9);
+        } else {
+          surfaceTimers.set(koi, next);
+        }
+      }
+      ripples = ripples.filter((ripple) => (ripple.age += delta) < ripple.life);
+      drops = drops.filter((drop) => {
+        drop.age += delta;
+        drop.vy += 120 * delta;
+        drop.x += drop.vx * delta;
+        drop.y += drop.vy * delta;
+        return drop.age < drop.life;
+      });
+    };
+
+    const drawSurface = () => {
+      context.save();
+      context.filter = "none";
+      for (const ripple of ripples) {
+        const progress = ripple.age / ripple.life;
+        const radius = ripple.size * (0.25 + progress * 1.9);
+        for (const [scale, alpha] of [[1, 0.42], [0.62, 0.24]] as const) {
+          context.globalAlpha = alpha * Math.pow(1 - progress, 1.6);
+          context.strokeStyle = "rgba(242, 232, 215, 1)";
+          context.lineWidth = 1.2 * (1 - progress) + 0.4;
+          context.beginPath();
+          context.ellipse(ripple.x, ripple.y, radius * scale, radius * scale * 0.38, 0, 0, Math.PI * 2);
+          context.stroke();
+        }
+      }
+      context.fillStyle = "rgba(242, 232, 215, 1)";
+      for (const drop of drops) {
+        context.globalAlpha = 0.55 * (1 - drop.age / drop.life);
+        context.beginPath();
+        context.arc(drop.x, drop.y, 1.3, 0, Math.PI * 2);
+        context.fill();
+      }
+      context.restore();
+    };
+
     const draw = (time: number) => {
       context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
       context.clearRect(0, 0, width, height);
       for (const koi of fish) drawFish(koi, time);
+      drawSurface();
     };
 
     const resize = () => {
@@ -190,15 +259,27 @@ export function KoiPond() {
       const delta = Math.min((now - previousTime) / 1000, 0.05);
       previousTime = now;
       update(delta, now / 1000);
+      updateSurface(delta);
       draw(now / 1000);
       animationFrame = requestAnimationFrame(tick);
     };
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (reducedMotion) return;
+      const bounds = canvas.getBoundingClientRect();
+      const x = event.clientX - bounds.left;
+      const y = event.clientY - bounds.top;
+      addRipple(x, y, 42);
+      setTimeout(() => !disposed && addRipple(x, y, 28), 260);
+    };
+    canvas.addEventListener("pointerdown", onPointerDown);
 
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
     resize();
 
-    Promise.all(
+    // Start loading fish a frame later so the canvas never delays the first paint.
+    const startFrame = requestAnimationFrame(() => Promise.all(
       SOURCES.map(
         (source) =>
           new Promise<HTMLImageElement | null>((resolve) => {
@@ -231,11 +312,13 @@ export function KoiPond() {
         previousTime = performance.now();
         animationFrame = requestAnimationFrame(tick);
       }
-    });
+    }));
 
     return () => {
       disposed = true;
+      cancelAnimationFrame(startFrame);
       cancelAnimationFrame(animationFrame);
+      canvas.removeEventListener("pointerdown", onPointerDown);
       observer.disconnect();
     };
   }, []);

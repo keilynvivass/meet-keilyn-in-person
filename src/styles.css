@@ -160,8 +160,14 @@ body { font-family: var(--font-sans); }
 }
 
 @keyframes sway { 0%,100% { transform: rotate(-3deg) } 50% { transform: rotate(3deg) } }
-.lantern { transform-origin: top center; animation: sway 6s ease-in-out infinite; filter: drop-shadow(0 0 24px var(--gold)); }
-.lantern-b { animation-duration: 8s; }
+@keyframes flicker {
+  0%,100% { opacity: 1; filter: drop-shadow(0 0 24px var(--gold)); }
+  30% { opacity: .9; filter: drop-shadow(0 0 16px var(--gold)); }
+  55% { opacity: 1; filter: drop-shadow(0 0 30px var(--gold)); }
+  75% { opacity: .94; filter: drop-shadow(0 0 20px var(--gold)); }
+}
+.lantern { transform-origin: top center; animation: sway 6s ease-in-out infinite, flicker 4.6s ease-in-out infinite; filter: drop-shadow(0 0 24px var(--gold)); }
+.lantern-b { animation-duration: 8s, 5.7s; animation-delay: 0s, -2s; }
 
 @keyframes fall { from { transform: translateY(-5vh) rotate(0) } to { transform: translateY(105vh) rotate(360deg) } }
 .petal { position: absolute; top: 0; width: 10px; height: 14px; border-radius: 80% 0 80% 0; background: var(--blush); opacity: .55; animation: fall 18s linear infinite; }
@@ -171,6 +177,7 @@ body { font-family: var(--font-sans); }
 
 @keyframes rise { from { opacity: 0; transform: translateY(16px) } to { opacity: 1; transform: none } }
 .animate-rise { animation: rise .9s ease-out both; }
+.animate-page { animation: rise .28s cubic-bezier(.2,.7,.3,1) both; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

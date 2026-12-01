@@ -1,7 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { site } from "@/content/site";
-import { Lantern } from "@/components/garden/Koi";
-import { KoiPond } from "@/components/garden/KoiPond";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -27,31 +25,15 @@ const navSpots = [
 
 function Index() {
   return (
-    <main className="relative min-h-screen overflow-hidden bg-background">
-      <img src={site.heroImage} alt="Jardín nocturno con estanque de koi" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover opacity-55" />
-      <KoiPond />
-      <div className="absolute inset-0 garden-veil" />
-      <div className="absolute inset-0 pond-caustics" />
-      <div className="absolute inset-0 mist" />
-
-      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-        <Lantern className="lantern absolute left-[4%] top-0 w-10 md:w-14" />
-        <Lantern className="lantern lantern-b absolute right-[6%] top-0 w-8 md:w-11" />
-        {Array.from({ length: 7 }).map((_, i) => (
-          <span key={i} className="petal" style={{ left: `${8 + i * 13}%`, animationDelay: `${i * 2.3}s` }} />
-        ))}
-        <span className="ripple left-[30%] top-[70%]" />
-        <span className="ripple left-[68%] top-[58%] [animation-delay:3s]" />
-      </div>
-
+    <main className="pointer-events-none relative min-h-screen overflow-hidden">
       <section className="relative z-10 flex min-h-screen flex-col items-center justify-center px-6 py-24 text-center">
-        <p className="font-serif text-sm uppercase tracking-[0.4em] text-gold">{site.title}</p>
+        <p className="pointer-events-auto font-serif text-sm uppercase tracking-[0.4em] text-gold">{site.title}</p>
         <h1 className="mt-4 font-hand text-7xl leading-none text-ivory drop-shadow-[0_0_30px_var(--gold)] sm:text-8xl md:text-[9rem] animate-rise">
           {site.greeting}
         </h1>
         <p className="mt-6 max-w-md font-serif text-xl italic text-ivory/80">{site.tagline}</p>
 
-        <nav aria-label="Secciones" className="mt-12 flex flex-wrap justify-center gap-3 md:contents">
+        <nav aria-label="Secciones" className="pointer-events-auto mt-12 flex flex-wrap justify-center gap-3 md:contents">
           {site.nav.map((n, i) => (
             <Link key={n.to} to={n.to} className={`glass-pill float-btn px-5 py-3 text-sm md:absolute ${navSpots[i] ?? ""}`} style={{ animationDelay: `${i * -1.4}s`, animationDuration: `${6 + i}s` }}>
               {n.label}
