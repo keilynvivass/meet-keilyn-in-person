@@ -73,7 +73,7 @@ function ProjectHeader({ n, title, category }: { n: string; title: string; categ
 function Taina() {
   const t = p.taina;
   const [a, b, c, d, e, f] = t.gallery;
-  const Img = ({ g, cls }: { g?: { image: string; caption: string }; cls: string }) => g ? (
+  const Img = ({ g, cls }: { g: { image: string; caption: string } | undefined; cls: string }) => g ? (
     <figure className={`group overflow-hidden rounded-[1.5rem] ${cls}`}>
       <img src={g.image} alt={`${t.title} — ${g.caption}`} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" />
     </figure>
