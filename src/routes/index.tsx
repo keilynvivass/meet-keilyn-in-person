@@ -21,6 +21,7 @@ const navSpots = [
   "md:left-[12%] md:bottom-[20%]",
   "md:right-[14%] md:bottom-[26%]",
   "md:left-[44%] md:bottom-[9%]",
+  "md:left-[42%] md:top-[9%]",
 ];
 
 function Index() {

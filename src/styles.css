@@ -183,3 +183,12 @@ body { font-family: var(--font-sans); }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 .float-btn:hover, .float-btn:focus-visible { animation-play-state: paused; }
+
+/* Portfolio page */
+.reveal { opacity: 0; translate: 0 28px; transition: opacity .9s ease, translate .9s cubic-bezier(.2,.7,.2,1); }
+.reveal.is-in { opacity: 1; translate: 0 0; }
+.bar-grow { transform-origin: left; transform: scaleX(0); transition: transform 1.4s cubic-bezier(.2,.7,.2,1) .2s; }
+.is-in .bar-grow { transform: scaleX(1); }
+.pf-field { width: 100%; border-radius: 1rem; border: 1px solid color-mix(in oklab, var(--ivory) 22%, transparent); background: color-mix(in oklab, var(--background) 55%, transparent); padding: .8rem 1rem; color: var(--ivory); font-size: .95rem; }
+.pf-field:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) { .reveal, .bar-grow { opacity: 1; translate: none; transform: none; transition: none; } }

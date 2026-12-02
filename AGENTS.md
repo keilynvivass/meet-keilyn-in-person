@@ -32,5 +32,6 @@ use the editor.
 ## Project rules
 - All editable site content lives in src/content/site.ts; components read from it. Why: owner is a beginner and edits in one place.
 - Site copy is Spanish except the English greeting. Why: owner's request.
-- No backend/CMS. Why: owner wants a simple static portfolio.
+- No CMS; Lovable Cloud is used only to store portfolio form submissions (quote_requests, discovery_requests; anon insert-only). Why: owner asked for working forms, content stays in site.ts.
+- /portfolio copy is Portuguese with English headlines, as the owner wrote it. Why: owner's request.
 - Garden background (pond, koi canvas, lanterns, petals) is mounted once in __root via GardenBackground; pages render on top and PageShell's `dim` controls its darkness. Why: it must not restart on navigation.
