@@ -16,7 +16,10 @@ const SEEDS = [
 ] as const;
 
 type Koi = Omit<(typeof SEEDS)[number], "x" | "y" | "angle"> & {
-  image: HTMLImageElement;
+  /** Pre-filtered sprite: depth tint and blur are baked in once, never per frame. */
+  body: HTMLCanvasElement;
+  /** Pre-blurred dark silhouette with SHADOW_PAD transparent margin. */
+  shadow: HTMLCanvasElement;
   x: number;
   y: number;
   angle: number;
@@ -27,6 +30,25 @@ type Koi = Omit<(typeof SEEDS)[number], "x" | "y" | "angle"> & {
 
 type Ripple = { x: number; y: number; age: number; life: number; size: number };
 type Drop = { x: number; y: number; vx: number; vy: number; age: number; life: number };
+
+const SPRITE_MAX = 420;
+const SHADOW_PAD = 16;
+
+/** Bakes a canvas filter into an offscreen sprite once, so the animation loop never runs filters. */
+function bake(image: HTMLImageElement, filter: string, pad = 0) {
+  const scale = Math.min(1, SPRITE_MAX / image.naturalHeight);
+  const w = Math.max(1, Math.round(image.naturalWidth * scale));
+  const h = Math.max(1, Math.round(image.naturalHeight * scale));
+  const sprite = document.createElement("canvas");
+  sprite.width = w + pad * 2;
+  sprite.height = h + pad * 2;
+  const ctx = sprite.getContext("2d");
+  if (ctx) {
+    ctx.filter = filter;
+    ctx.drawImage(image, pad, pad, w, h);
+  }
+  return sprite;
+}
 
 function wrapAngle(angle: number) {
   return Math.atan2(Math.sin(angle), Math.cos(angle));
@@ -59,7 +81,8 @@ export function KoiPond() {
 
     const drawFish = (koi: Koi, time: number) => {
       const length = koiLength(koi, width);
-      const imageRatio = koi.image.naturalWidth / koi.image.naturalHeight;
+      const body = koi.body;
+      const imageRatio = body.width / body.height;
       const fishWidth = length * imageRatio;
 
       context.save();
@@ -71,22 +94,26 @@ export function KoiPond() {
       context.translate(length * 0.035, length * 0.05);
       context.scale(1.04, 1.04);
       context.globalAlpha = 0.08 + koi.depth * 0.09;
-      context.filter = `blur(${3 + (1 - koi.depth) * 3}px) brightness(0)`;
-      context.drawImage(koi.image, -fishWidth / 2, -length / 2, fishWidth, length);
+      const padScale = length / body.height;
+      const shadowW = koi.shadow.width * padScale;
+      const shadowH = koi.shadow.height * padScale;
+      context.drawImage(koi.shadow, -shadowW / 2, -shadowH / 2, shadowW, shadowH);
       context.restore();
 
       context.globalAlpha = 0.34 + koi.depth * 0.5;
-      context.filter = `blur(${(1 - koi.depth) * 0.65}px) saturate(${0.68 + koi.depth * 0.22}) brightness(${0.58 + koi.depth * 0.36})`;
 
       // Horizontal slices let the body and long fins bend instead of moving as a stiff image.
-      const slices = Math.round(Math.min(54, Math.max(32, length / 3)));
+      // Fewer slices on small screens: the bend looks the same, with far fewer draw calls.
+      const slices = width < 640
+        ? Math.round(Math.min(26, Math.max(18, length / 5)))
+        : Math.round(Math.min(40, Math.max(26, length / 4)));
       const swim = time * (2.05 + koi.speed * 0.035) + koi.phase;
       for (let index = 0; index < slices; index += 1) {
         const progress = index / (slices - 1);
-        const sourceY = Math.floor((index * koi.image.naturalHeight) / slices);
+        const sourceY = Math.floor((index * body.height) / slices);
         const sourceHeight = Math.min(
-          koi.image.naturalHeight - sourceY,
-          Math.ceil(koi.image.naturalHeight / slices) + 1,
+          body.height - sourceY,
+          Math.ceil(body.height / slices) + 1,
         );
         const tailWeight = Math.pow(progress, 1.7);
         const bend = Math.sin(swim - progress * 4.8) * length * (0.005 + 0.032 * tailWeight);
@@ -95,10 +122,10 @@ export function KoiPond() {
         const destinationY = -length / 2 + (index / slices) * length;
 
         context.drawImage(
-          koi.image,
+          body,
           0,
           sourceY,
-          koi.image.naturalWidth,
+          body.width,
           sourceHeight,
           (-fishWidth * finPulse) / 2 + bend,
           destinationY,
@@ -264,6 +291,21 @@ export function KoiPond() {
       animationFrame = requestAnimationFrame(tick);
     };
 
+    // Stop drawing while the tab is hidden; resume without a time jump.
+    let running = false;
+    const onVisibility = () => {
+      if (reducedMotion || fish.length === 0) return;
+      if (document.hidden) {
+        cancelAnimationFrame(animationFrame);
+        running = false;
+      } else if (!running) {
+        running = true;
+        previousTime = performance.now();
+        animationFrame = requestAnimationFrame(tick);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
     const onPointerDown = (event: PointerEvent) => {
       if (reducedMotion) return;
       const bounds = canvas.getBoundingClientRect();
@@ -295,22 +337,38 @@ export function KoiPond() {
       const loaded = images.filter((image): image is HTMLImageElement => image !== null);
       if (loaded.length === 0) return;
 
-      fish = SEEDS.map((seed, index) => ({
+      const shadows = new Map<HTMLImageElement, HTMLCanvasElement>();
+      fish = SEEDS.map((seed, index) => {
+        const image = loaded[seed.source % loaded.length]!;
+        let shadow = shadows.get(image);
+        if (!shadow) {
+          shadow = bake(image, "blur(5px) brightness(0)", SHADOW_PAD);
+          shadows.set(image, shadow);
+        }
+        return {
         ...seed,
-        image: loaded[seed.source % loaded.length]!,
+        body: bake(
+          image,
+          `blur(${(1 - seed.depth) * 0.65}px) saturate(${0.68 + seed.depth * 0.22}) brightness(${0.58 + seed.depth * 0.36})`,
+        ),
+        shadow,
         x: seed.x * width,
         y: (width < 640 ? 0.69 + (seed.y - 0.73) * 0.65 : seed.y) * height,
         angle: seed.angle,
         targetAngle: seed.angle,
         phase: index * 1.73 + 0.4,
         turnIn: 3.2 + index * 0.91,
-      })).sort((a, b) => a.depth - b.depth);
+        };
+      }).sort((a, b) => a.depth - b.depth);
 
       if (reducedMotion) {
         draw(0);
       } else {
-        previousTime = performance.now();
-        animationFrame = requestAnimationFrame(tick);
+        if (!document.hidden) {
+          running = true;
+          previousTime = performance.now();
+          animationFrame = requestAnimationFrame(tick);
+        }
       }
     }));
 
@@ -319,6 +377,7 @@ export function KoiPond() {
       cancelAnimationFrame(startFrame);
       cancelAnimationFrame(animationFrame);
       canvas.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("visibilitychange", onVisibility);
       observer.disconnect();
     };
   }, []);

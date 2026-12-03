@@ -35,3 +35,5 @@ use the editor.
 - No CMS; Lovable Cloud is used only to store portfolio form submissions (quote_requests, discovery_requests; anon insert-only). Why: owner asked for working forms, content stays in site.ts.
 - /portfolio copy is Portuguese with English headlines, as the owner wrote it. Why: owner's request.
 - Garden background (pond, koi canvas, lanterns, petals) is mounted once in __root via GardenBackground; pages render on top and PageShell's `dim` controls its darkness. Why: it must not restart on navigation.
+- KoiPond bakes canvas filters (tint, blur, shadow) into offscreen sprites once and pauses when the tab is hidden; never set context.filter inside the frame loop. Why: per-frame filters stalled mobile GPUs.
+- Google Fonts load via an injected stylesheet script in __root head(), not a blocking <link rel="stylesheet">. Why: faster first paint.

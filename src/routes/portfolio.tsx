@@ -75,7 +75,7 @@ function Taina() {
   const [a, b, c, d, e, f] = t.gallery;
   const Img = ({ g, cls }: { g: { image: string; caption: string } | undefined; cls: string }) => g ? (
     <figure className={`group overflow-hidden rounded-[1.5rem] ${cls}`}>
-      <img src={g.image} alt={`${t.title} — ${g.caption}`} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" />
+      <img src={g.image} alt={`${t.title} — ${g.caption}`} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" />
     </figure>
   ) : null;
   return (
@@ -83,7 +83,7 @@ function Taina() {
       <Reveal><Kicker>Selected work</Kicker></Reveal>
       <Reveal as="article" className="mt-6">
         <ProjectHeader n={t.number} title={t.title} category={t.category} />
-        <img src={t.cover} alt={`${t.title} — fachada com a marca`} loading="lazy" className="mt-10 aspect-[16/9] w-full rounded-[2rem] object-cover" />
+        <img src={t.cover} alt={`${t.title} — fachada com a marca`} loading="lazy" decoding="async" width={1600} height={900} className="mt-10 aspect-[16/9] w-full rounded-[2rem] object-cover" />
         <div className="mt-14 grid gap-10 md:grid-cols-3">
           {t.chapters.map((ch, i) => (
             <div key={ch.label} className={i === 1 ? "md:mt-16" : i === 2 ? "md:mt-32" : ""}>

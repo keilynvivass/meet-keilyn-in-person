@@ -15,6 +15,9 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { GardenBackground } from "../components/garden/GardenBackground";
 import { site } from "../content/site";
 
+const FONTS_CSS =
+  "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@400;500&family=Gaegu:wght@700&display=swap";
+
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -100,9 +103,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "preload", as: "image", href: site.heroImage, fetchPriority: "high" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@400;500&family=Gaegu:wght@700&display=swap" },
+      { rel: "preload", as: "style", href: FONTS_CSS },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
+    // Fonts load without blocking first paint; text shows in fallback fonts until they swap in.
+    scripts: [{ children: `(function(){var l=document.createElement("link");l.rel="stylesheet";l.href=${JSON.stringify("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@400;500&family=Gaegu:wght@700&display=swap")};document.head.appendChild(l)})()` }],
   }),
   shellComponent: RootShell,
   component: RootComponent,

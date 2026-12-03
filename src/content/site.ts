@@ -12,10 +12,10 @@ import tainaMenuBook from "@/assets/portfolio/taina_menu_book.jpg.asset.json";
 import tainaStationery from "@/assets/portfolio/taina_stationery.jpg.asset.json";
 import tainaStoriesMenu from "@/assets/portfolio/taina_stories_menu.jpg.asset.json";
 import tainaStoriesOpen from "@/assets/portfolio/taina_stories_open.jpg.asset.json";
-import lotusImgRaw from "@/assets/lotus_night.jpg";
+import lotusAsset from "@/assets/lotus_night.webp.asset.json";
 
 const src = (x: unknown): string => (typeof x === "string" ? x : (x as { url: string }).url);
-const lotusImg = src(lotusImgRaw);
+const lotusImg = src(lotusAsset);
 
 export const site = {
   title: "A World of My Own",
