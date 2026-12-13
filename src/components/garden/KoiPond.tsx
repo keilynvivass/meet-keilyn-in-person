@@ -137,7 +137,7 @@ export function KoiPond() {
     };
 
     const addRipple = (x: number, y: number, size: number) => {
-      if (ripples.length < 14) ripples.push({ x, y, age: 0, life: 2.4 + Math.random() * 0.8, size });
+      if (ripples.length < 24) ripples.push({ x, y, age: 0, life: 2.4 + Math.random() * 0.8, size });
     };
 
     const addSplash = (x: number, y: number) => {
@@ -316,6 +316,21 @@ export function KoiPond() {
     };
     canvas.addEventListener("pointerdown", onPointerDown);
 
+    // Cursor trail: a soft ripple each time the pointer glides a little over the pond.
+    let lastX = -1e4, lastY = -1e4, lastAt = 0;
+    const onPointerMove = (event: PointerEvent) => {
+      if (reducedMotion || event.pointerType === "touch") return;
+      const bounds = canvas.getBoundingClientRect();
+      const x = event.clientX - bounds.left;
+      const y = event.clientY - bounds.top;
+      if (x < 0 || y < 0 || x > bounds.width || y > bounds.height) return;
+      const now = performance.now();
+      if (Math.hypot(x - lastX, y - lastY) < 38 || now - lastAt < 90) return;
+      lastX = x; lastY = y; lastAt = now;
+      addRipple(x, y, 22);
+    };
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
     resize();
@@ -377,6 +392,7 @@ export function KoiPond() {
       cancelAnimationFrame(startFrame);
       cancelAnimationFrame(animationFrame);
       canvas.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("visibilitychange", onVisibility);
       observer.disconnect();
     };
