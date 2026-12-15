@@ -129,15 +129,15 @@ body { font-family: var(--font-sans); }
 
 .glass-pill {
   display: inline-block; border-radius: 999px; color: var(--ivory);
-  background: color-mix(in oklab, var(--sage) 18%, transparent);
+  background: color-mix(in oklab, var(--jade) 94%, transparent);
   border: 1px solid color-mix(in oklab, var(--ivory) 28%, transparent);
   backdrop-filter: blur(14px);
   box-shadow: 0 8px 30px -10px oklch(0 0 0 / 0.5), inset 0 1px 0 oklch(1 0 0 / 0.15);
   transition: transform .3s, background .3s, border-color .3s;
 }
-.glass-pill:hover { background: color-mix(in oklab, var(--blush) 25%, transparent); border-color: var(--blush); translate: 0 -3px; }
+.glass-pill:hover { background: color-mix(in oklab, var(--jade) 85%, var(--blush)); border-color: var(--blush); translate: 0 -3px; }
 .glass-pill:active { transform: scale(.95); }
-.glass-pill-active { background: color-mix(in oklab, var(--blush) 30%, transparent); }
+.glass-pill-active { background: color-mix(in oklab, var(--jade) 80%, var(--blush)); }
 
 .garden-veil { background: radial-gradient(ellipse at center, transparent 0%, color-mix(in oklab, var(--background) 70%, transparent) 60%, var(--background) 100%); }
 .mist { background: linear-gradient(to top, color-mix(in oklab, var(--jade) 80%, transparent), transparent 40%); }
@@ -185,10 +185,28 @@ body { font-family: var(--font-sans); }
 .float-btn:hover, .float-btn:focus-visible { animation-play-state: paused; }
 
 /* Portfolio page */
-.reveal { opacity: 0; translate: 0 28px; transition: opacity .9s ease, translate .9s cubic-bezier(.2,.7,.2,1); }
+.reveal { opacity: 1; translate: none; transition: opacity .9s ease, translate .9s cubic-bezier(.2,.7,.2,1); }
+.reveal.reveal-ready:not(.is-in) { opacity: 0; translate: 0 28px; }
 .reveal.is-in { opacity: 1; translate: 0 0; }
 .bar-grow { transform-origin: left; transform: scaleX(0); transition: transform 1.4s cubic-bezier(.2,.7,.2,1) .2s; }
 .is-in .bar-grow { transform: scaleX(1); }
-.pf-field { width: 100%; border-radius: 1rem; border: 1px solid color-mix(in oklab, var(--ivory) 22%, transparent); background: color-mix(in oklab, var(--background) 55%, transparent); padding: .8rem 1rem; color: var(--ivory); font-size: .95rem; }
+.pf-field { width: 100%; border-radius: 1rem; border: 1px solid color-mix(in oklab, var(--ivory) 65%, transparent); background: color-mix(in oklab, var(--background) 55%, transparent); padding: .8rem 1rem; color: var(--ivory); font-size: .95rem; }
 .pf-field:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
 @media (prefers-reduced-motion: reduce) { .reveal, .bar-grow { opacity: 1; translate: none; transform: none; transition: none; } }
+
+/* Accessibility alternatives retain the garden palette. */
+body { padding-bottom: var(--consent-panel-height, 0px); }
+a, button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+a.glass-pill, button, footer a { min-height: 44px; }
+a.glass-pill, footer a, footer button { display: inline-flex; align-items: center; justify-content: center; }
+.skip-link { position: fixed; left: 1rem; top: 1rem; z-index: 100; transform: translateY(-200%); background: var(--background); color: var(--ivory); padding: .8rem 1rem; border: 2px solid var(--gold); border-radius: .6rem; }
+.skip-link:focus { transform: none; }
+.home-tagline { border-radius: 1rem; background: color-mix(in oklab, var(--jade) 95%, transparent); padding: .65rem 1rem; }
+.motion-control { display: flex; justify-content: center; padding: .75rem 1rem; }
+[data-motion="paused"] *, [data-motion="paused"] *::before, [data-motion="paused"] *::after { animation: none !important; transition: none !important; }
+[data-motion="paused"] .reveal, .reveal:focus-within { opacity: 1 !important; translate: none !important; }
+[data-motion="paused"] .bar-grow { transform: scaleX(1); }
+.pf-field { font-size: 1rem; min-height: 48px; }
+.pf-field option { color: var(--ivory); background: var(--background); }
+@media (prefers-reduced-motion: reduce) { .reveal.reveal-ready:not(.is-in) { opacity: 1; translate: none; } }

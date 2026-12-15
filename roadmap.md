@@ -1,2 +1,4 @@
-- [x] Portfolio page with case studies, results, services, about, forms
-- [ ] Waiting on Keilyn: portrait, Tainá Kãn texts/fonts/colors, Abrigo example images, September metric
+- [ ] Full-site accessibility, privacy, security, performance and SEO fixes and validation
+- [ ] Six-month enquiry retention documentation and safe operational instructions (no destructive bulk deletion)
+- [ ] Legal and licensing review: owner confirmation / qualified legal review required
+- [ ] Waiting on Keilyn: portrait, Tainá Kãn texts/fonts/colors, Abrigo examples, September metric

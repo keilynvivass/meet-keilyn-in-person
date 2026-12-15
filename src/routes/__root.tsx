@@ -8,8 +8,10 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
+import { SiteControls } from "@/components/garden/SiteControls";
+import { consentDefaults } from "@/lib/consent-defaults";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { GardenBackground } from "../components/garden/GardenBackground";
@@ -88,12 +90,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "A World of My Own" },
       { name: "description", content: "Portafolio creativo de Keilyn: fotografía, viajes y narrativa digital." },
-      { name: "author", content: "Lovable" },
+      { name: "author", content: site.portfolio.name },
       { property: "og:title", content: "A World of My Own" },
       { property: "og:description", content: "Portafolio creativo de Keilyn: fotografía, viajes y narrativa digital." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
+
     ],
     links: [
       {
@@ -107,8 +109,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
     // Fonts load without blocking first paint; text shows in fallback fonts until they swap in.
-    scripts: [{ children: `(function(){var l=document.createElement("link");l.rel="stylesheet";l.href=${JSON.stringify("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@400;500&family=Gaegu:wght@700&display=swap")};document.head.appendChild(l)})()` }],
+    scripts: [{ children: consentDefaults }, { children: `(function(){var l=document.createElement("link");l.rel="stylesheet";l.href=${JSON.stringify("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@400;500&family=Gaegu:wght@700&display=swap")};document.head.appendChild(l)})()` }],
   }),
+  staticData: { sitemap: false },
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -131,13 +134,25 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setPaused(preference.matches);
+    sync(); preference.addEventListener("change", sync);
+    return () => preference.removeEventListener("change", sync);
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <GardenBackground />
-      <div className="relative z-10">
-        <Outlet />
+      <div id="site-page" data-motion={paused ? "paused" : "running"}>
+        <a href="#main-content" className="skip-link">{site.accessibility.skip}</a>
+        <GardenBackground paused={paused} />
+        <div className="relative z-10">
+          <main id="main-content" tabIndex={-1}><Outlet /></main>
+          <div className="motion-control"><button type="button" aria-pressed={paused} onClick={() => setPaused((value) => !value)} className="glass-pill px-4 py-2 text-sm">{paused ? site.accessibility.resume : site.accessibility.pause}</button></div>
+          <SiteControls />
+        </div>
       </div>
     </QueryClientProvider>
   );

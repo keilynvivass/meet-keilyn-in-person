@@ -3,11 +3,11 @@ import { Lantern } from "@/components/garden/Koi";
 import { KoiPond } from "@/components/garden/KoiPond";
 
 /** Ambient garden mounted once in __root so it never restarts between pages. */
-export function GardenBackground() {
+export function GardenBackground({ paused = false }: { paused?: boolean }) {
   return (
     <div className="fixed inset-0 z-0 overflow-hidden bg-background">
       <img src={site.heroImage} alt="" aria-hidden="true" fetchPriority="high" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-55" />
-      <KoiPond />
+      <KoiPond paused={paused} />
       <div className="pointer-events-none absolute inset-0 garden-veil" />
       <div className="pointer-events-none absolute inset-0 pond-caustics" />
       <div className="pointer-events-none absolute inset-0 mist" />

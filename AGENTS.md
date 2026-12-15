@@ -37,3 +37,9 @@ use the editor.
 - Garden background (pond, koi canvas, lanterns, petals) is mounted once in __root via GardenBackground; pages render on top and PageShell's `dim` controls its darkness. Why: it must not restart on navigation.
 - KoiPond bakes canvas filters (tint, blur, shadow) into offscreen sprites once and pauses when the tab is hidden; never set context.filter inside the frame loop. Why: per-frame filters stalled mobile GPUs.
 - Google Fonts load via an injected stylesheet script in __root head(), not a blocking <link rel="stylesheet">. Why: faster first paint.
+
+- One main landmark lives in the root; page shells use ordinary containers so legal, error and content pages share it.
+- Consent uses the provided per-purpose module and Consent Mode defaults before any other scripts; optional click tracking requires a choice everywhere. Why: predictable privacy controls without new trackers.
+- Public routes declare staticData.sitemap; the router-derived sitemap uses the primary public origin and omits lastmod without authoritative page timestamps.
+- Public form inserts stay subject to validation in both Zod and insert-only database policies; visitors never read, edit or delete enquiries.
+- Security headers use compatible partial CSP directives; do not add framing restrictions that break the editor preview.

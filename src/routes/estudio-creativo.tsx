@@ -3,7 +3,7 @@ import { site } from "@/content/site";
 import { ComingSoon, PageShell, pageHead } from "@/components/garden/PageShell";
 
 const c = site.studio;
-export const Route = createFileRoute("/estudio-creativo")({ head: () => pageHead(c.title, c.intro), component: Page });
+export const Route = createFileRoute("/estudio-creativo")({ head: () => pageHead(c.title, c.intro, "/estudio-creativo"), staticData: { sitemap: true }, component: Page });
 
 function Page() {
   return (

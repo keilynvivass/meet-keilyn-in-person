@@ -3,15 +3,18 @@ import { site } from "@/content/site";
 
 export const Route = createFileRoute("/")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://hellokeilyn.com/" }],
     meta: [
       { title: site.title },
       { name: "description", content: site.tagline },
       { property: "og:title", content: site.title },
       { property: "og:description", content: site.tagline },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://hellokeilyn.com/" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  staticData: { sitemap: true },
   component: Index,
 });
 
@@ -26,13 +29,13 @@ const navSpots = [
 
 function Index() {
   return (
-    <main className="pointer-events-none relative min-h-screen overflow-hidden">
+    <div className="pointer-events-none relative min-h-screen overflow-hidden">
       <section className="relative z-10 flex min-h-screen flex-col items-center justify-center px-6 py-24 text-center">
         <p className="pointer-events-auto font-serif text-sm uppercase tracking-[0.4em] text-gold">{site.title}</p>
         <h1 className="mt-4 font-hand text-7xl leading-none text-ivory drop-shadow-[0_0_30px_var(--gold)] sm:text-8xl md:text-[9rem] animate-rise">
-          {site.greeting}
+          <span lang="en">{site.greeting}</span>
         </h1>
-        <p className="mt-6 max-w-md font-serif text-xl italic text-ivory/80">{site.tagline}</p>
+        <p className="mt-6 max-w-md font-serif text-xl italic text-ivory home-tagline">{site.tagline}</p>
 
         <nav aria-label="Secciones" className="pointer-events-auto mt-12 flex flex-wrap justify-center gap-3 md:contents">
           {site.nav.map((n, i) => (
@@ -42,6 +45,6 @@ function Index() {
           ))}
         </nav>
       </section>
-    </main>
+    </div>
   );
 }

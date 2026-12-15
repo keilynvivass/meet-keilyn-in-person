@@ -59,7 +59,7 @@ function koiLength(fish: Koi, width: number) {
   return base * fish.size * (0.72 + fish.depth * 0.38);
 }
 
-export function KoiPond() {
+export function KoiPond({ paused = false }: { paused?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -77,7 +77,7 @@ export function KoiPond() {
     let ripples: Ripple[] = [];
     let drops: Drop[] = [];
     const surfaceTimers = new Map<Koi, number>();
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reducedMotion = paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const drawFish = (koi: Koi, time: number) => {
       const length = koiLength(koi, width);
@@ -175,7 +175,6 @@ export function KoiPond() {
 
     const drawSurface = () => {
       context.save();
-      context.filter = "none";
       for (const ripple of ripples) {
         const progress = ripple.age / ripple.life;
         const radius = ripple.size * (0.25 + progress * 1.9);
@@ -283,6 +282,7 @@ export function KoiPond() {
     };
 
     const tick = (now: number) => {
+      if (width < 640 && now - previousTime < 1000 / 30) { animationFrame = requestAnimationFrame(tick); return; }
       const delta = Math.min((now - previousTime) / 1000, 0.05);
       previousTime = now;
       update(delta, now / 1000);
@@ -396,7 +396,7 @@ export function KoiPond() {
       document.removeEventListener("visibilitychange", onVisibility);
       observer.disconnect();
     };
-  }, []);
+  }, [paused]);
 
   return <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden="true" />;
 }

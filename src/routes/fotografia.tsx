@@ -3,7 +3,7 @@ import { site } from "@/content/site";
 import { ComingSoon, PageShell, pageHead } from "@/components/garden/PageShell";
 
 const c = site.photography;
-export const Route = createFileRoute("/fotografia")({ head: () => pageHead(c.title, c.intro), component: Page });
+export const Route = createFileRoute("/fotografia")({ head: () => pageHead(c.title, c.intro, "/fotografia"), staticData: { sitemap: true }, component: Page });
 
 function Page() {
   return (
